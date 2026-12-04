@@ -1,0 +1,29 @@
+name: Build Blobbit iOS
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'flutter_app/**'
+      - '.github/workflows/build-blobbit-ios.yml'
+jobs:
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Generate iOS runner project
+        working-directory: flutter_app
+        run: flutter create --platforms=ios .
+      - name: Resolve packages
+        working-directory: flutter_app
+        run: flutter pub get
+      - name: Build unsigned iOS app
+        working-directory: flutter_app
+        run: flutter build ios --release --no-codesign
+      - name: Upload unsigned app bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: blobbit-ios-unsigned-app
+          path: flutter_app/build/ios/iphoneos/Runner.app
