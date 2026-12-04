@@ -193,26 +193,10 @@ function toast(t){S.pop=t;const id=++popId;draw();setTimeout(()=>{if(id===popId)
 function go(v){if(!VIEWS.includes(v))v='home';S.view=v;try{if(location.hash!=='#'+v)location.hash=v}catch(e){}draw()}
 addEventListener('hashchange',()=>{const v=(location.hash||'').slice(1);if(VIEWS.includes(v)&&v!==S.view){S.view=v;draw()}});
 
-/* ---------- promo ---------- */
-async function promoOk(v){const P=CONFIG.promo,k=await crypto.subtle.importKey('raw',new TextEncoder().encode(v),'PBKDF2',false,['deriveBits']);const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:unb64(P.salt),iterations:P.iter,hash:'SHA-256'},k,256);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')===P.hash}
-async function applyPromo(){
-  const el=$('#promo'),v=(el?el.value:S.pv).trim().toUpperCase().slice(0,40);S.pv=v;
-  let ok=false;try{ok=!!v&&await promoOk(v)}catch(e){}
-  if(!v)S.pmsg=['bad','Type your code first.'];
-  else if(ok){S.promo=true;S.pmsg=['ok','Code accepted. Your price is now '+usd(CONFIG.salePrice)+'.']}
-  else{S.promo=false;S.pmsg=['bad','That code is not valid.']}
-  draw();
-}
-function clearPromo(){S.promo=false;S.pv='';S.pmsg=null;draw()}
-const promoBox=()=>`<label for=promo class=mu style="font-size:13px">Secret code</label>
-<div class="promo ${S.pmsg?S.pmsg[0]:''}"><input id=promo class=se type=text autocomplete=off autocapitalize=characters spellcheck=false placeholder="Enter code" value="${esc(S.pv)}" onkeydown="if(event.key==='Enter')applyPromo()" oninput="S.pv=this.value"><button class="btn alt" onclick="applyPromo()">Apply</button>${S.promo?'<button class="btn alt" onclick="clearPromo()" aria-label="Remove code">'+I('x',16)+'</button>':''}</div>
-<div class="msg ${S.pmsg?S.pmsg[0]:''}" role=status>${S.pmsg?esc(S.pmsg[1]):''}</div>`;
-const priceTag=()=>`<div class="price ${S.promo?'sale':''}">${S.promo?`<s>$${CONFIG.price}</s>`:''}<b>$${price()}</b><small>one-time, no subscription</small></div>`;
-
 /* ---------- chrome ---------- */
 const NAV=[['home','home','Overview'],['preview','compass','Previews'],['chat','users','Chat'],['terms','shield','Terms']];
 function nav(){return`<nav aria-label="Main"><div class=brand>${bleep('happy',34)}<span>Blobbit</span></div>${NAV.map(n=>`<button class="${S.view===n[0]?'on':''}" onclick="go('${n[0]}')" ${S.view===n[0]?'aria-current=page':''}>${I(n[1],18)}<span>${n[2]}${n[0]==='chat'&&unreadN()?' <b style="color:var(--g)">• '+unreadN()+'</b>':''}</span></button>`).join('')}
-<div class=usum><b>Code Academy</b><div class=mu style="font-size:12px">Learn at your own pace</div></div></nav>`}
+<div class=usum><div class=row style="justify-content:flex-start;gap:10px"><div><b>Code Academy</b><div class=mu style="font-size:12px">${S.promo?'<s>$'+CONFIG.price+'</s> ':''}$${price()} one-time · crypto</div></div></div></div></nav>`}
 const bar=()=>`<div class=bar><span class=chip>${I('code')} Coding practice</span><span class=chip>${I('shield')} Learn by doing</span></div>`;
 const foot=()=>`<div class=foot><span>Blobbit Code Academy</span><a onclick="go('terms')">Terms of Service</a></div>`;
 
@@ -222,13 +206,14 @@ const STARTER=['Rust','Go','Swift','Dart','PHP','Ruby','Lua','React','Node.js','
 function homeView(){
   const feats=[['star','Bite-sized lessons','A short explanation, then practice questions. Finish a lesson, unlock the next.'],['code','Six ways to practise','Multiple choice, true/false, fill-in, ordering, matching and runnable code challenges.'],['flame','Streaks, XP and levels','Daily goals, a streak counter, levels and weekly leagues from Bronze to Diamond.'],['refresh','Smart practice rounds','Questions you got wrong come back for review so they actually stick.'],['heart','Hearts','Five hearts per lesson run. They slowly refill, or earn one back with a Practice round.'],['trophy','Awards and certificates','Unlock achievements and collect a certificate when you finish a course.']];
   return`<div class=card><div class=hero><div class=mw>${bleep('excited',120)}</div><div><span class="tag g">Coding academy</span><h1>Learn to code with Bleep the blob.</h1><p class=mu>Blobbit Code Academy is a friendly coding-practice app with 28 courses, over 1,500 practice questions, and real code challenges you can run.</p><div class=cta><button class="btn alt" onclick="go('preview')">Try the previews</button><button class="btn alt" onclick="go('chat')">Chat with us</button></div></div></div></div>
+
 <h2 style="margin-top:22px">What you get</h2>
 <div class=grid>${feats.map(f=>`<div class="card feat"><span class=badge>${I(f[0],18)}</span><div><b>${f[1]}</b><p>${f[2]}</p></div></div>`).join('')}</div>
 <h2 style="margin-top:26px">Courses</h2>
 <div class=card><div class=row><h3 style="margin:0">In-depth courses</h3><span class="tag g">12</span></div><p class=mu>Four units each, around 24 lessons, and 50 to 130 practice questions per course.</p><div class=tags>${DEEP.map(c=>`<span class=tag>${esc(c)}</span>`).join('')}</div>
 <div class=row style="margin-top:14px"><h3 style="margin:0">Starter tracks</h3><span class=tag>16</span></div><p class=mu>Shorter introductions with roughly 10 to 20 practice questions each, handy for a first look at a new language or tool.</p><div class=tags>${STARTER.map(c=>`<span class=tag>${esc(c)}</span>`).join('')}</div></div>
 <div class=card><div class=feat><span class=badge>${I('home',18)}</span><div><b>Made for iPhone, iPad and Mac</b><p>Runs in Safari 16.4 or newer, and any modern browser. Progress is saved on your own device, so there is no account to create. Add Blobbit to your Home Screen or Dock for quick access.</p></div></div></div>
-<div class=card style="text-align:center"><div class=mw>${bleep('party',110)}</div><h2>Ready when you are</h2><p class=mu>Explore the previews and try a lesson with Bleep.</p><div class="cta" style="justify-content:center"><button class="btn alt" onclick="go('preview')">Open previews</button></div></div>${foot()}`;
+<div class=card style="text-align:center"><div class=mw>${bleep('party',110)}</div><h2>Ready when you are</h2><p class=mu>Explore the previews and try a lesson with Bleep.</p><div class="cta" style="justify-content:center"><button class=btn onclick="go('buy')">Get Blobbit for $${price()}</button><button class="btn alt" onclick="go('preview')">Open previews</button></div></div>${foot()}`;
 }
 
 /* ---------- PREVIEW ---------- */
@@ -252,7 +237,7 @@ function pvNext(){if(PV.i+1>=PQ.length)PV.state='done';else{PV.i++;PV.sel=null;P
 function pvLesson(){
   const hearts=`<span class=chip>${I('heart')} ${PV.hearts}</span>`;
   if(PV.state==='done'){const acc=Math.round(100*(PQ.length-PV.wrong)/PQ.length),st=acc>=100?3:acc>=60?2:1;
-    return`<div class=card style="text-align:center"><div class=mw>${bleep(PV.wrong?'excited':'party',140)}</div><h2>${PV.wrong?'Lesson complete':'Perfect run'}</h2><div class=stars>${[0,1,2].map(i=>`<span class="stp ${i<st?'on':''}">${I('star',34)}</span>`).join('')}</div><div class=bar style="justify-content:center;border:0;margin-bottom:6px"><span class=chip>Accuracy ${acc}%</span>${hearts}</div><p class=mu>That was a taste of one lesson. Explore the previews to try more practice.</p><div class=cta style="justify-content:center"><button class="btn alt" onclick="pvReset();draw()">Try again</button></div></div>`}
+    return`<div class=card style="text-align:center"><div class=mw>${bleep(PV.wrong?'excited':'party',140)}</div><h2>${PV.wrong?'Lesson complete':'Perfect run'}</h2><div class=stars>${[0,1,2].map(i=>`<span class="stp ${i<st?'on':''}">${I('star',34)}</span>`).join('')}</div><div class=bar style="justify-content:center;border:0;margin-bottom:6px"><span class=chip>Accuracy ${acc}%</span>${hearts}</div><p class=mu>That was a taste of one lesson. Explore the previews to try more practice.</p><div class=cta style="justify-content:center"><button class=btn onclick="go('buy')">Get Blobbit</button><button class="btn alt" onclick="pvReset();draw()">Try again</button></div></div>`}
   const pct=PV.state==='teach'?0:100*(PV.i+(PV.fb&&PV.fb.ok?1:0))/PQ.length;
   const top=`<div class=lessonhd><button class="btn alt sq" onclick="S.tab='path';draw()" aria-label="Close preview">${I('x',16)}</button><div style="flex:1"><div class=prog><i style="width:${pct}%"></i></div></div>${hearts}</div>`;
   if(PV.state==='teach')return`<div class=card>${top}<div class=lesson><div class=mascot>${bleep('happy',84)}</div><div style="flex:1"><span class=tag>Strings</span><div class=say style="margin-top:8px">Strings are sequences of characters in quotes. Use + to join and * to repeat, len() for length, and [] to index from 0. Strings are immutable: methods like upper() return a new string and leave the original unchanged.</div></div></div><pre>${hl('s = "python"\nprint(s[1])      # y\nprint(len(s))    # 6\nprint(s.upper()) # PYTHON')}</pre><button class=btn onclick="PV.state='q';draw()">START</button></div>`;
@@ -297,54 +282,150 @@ function previewView(){
   return`<h2>Previews</h2><p class=mu>These are live pieces of the real app: same design, same mascot, same lesson flow.</p>
 <div class=chips role=tablist>${PTABS.map(t=>`<button role=tab aria-selected="${S.tab===t[0]}" class="fc ${S.tab===t[0]?'on':''}" onclick="S.tab='${t[0]}';${t[0]==='lesson'?'pvReset();':''}draw()">${t[1]}</button>`).join('')}</div>
 <div class=sample>${I('sprout',14)} Preview with sample progress. Nothing here is saved.</div><div class=frame>${body}</div>
-<div class=card style="text-align:center"><b>Enjoying the preview?</b><div class=cta style="justify-content:center"></div></div>${foot()}`;
+<div class=card style="text-align:center"><b>Enjoying the preview?</b><div class=cta style="justify-content:center"><button class=btn onclick="go('buy')">Get Blobbit for $${price()}</button></div></div>${foot()}`;
 }
 
-/* ---------- TERMS OF SERVICE ---------- */
+/* ---------- BUY ---------- */
+function copy(text,label){
+  const done=()=>toast(label+' copied');
+  try{navigator.clipboard.writeText(text).then(done,()=>{S.fallback=text;draw()})}catch(e){S.fallback=text;draw()}
+}
+function copyAddr(){const c=CONFIG.coins.find(x=>x.id===S.coin),a=c.nets[S.net]||c.nets[0];copy(a[1],'Address')}
+function orderText(){
+  const c=CONFIG.coins.find(x=>x.id===S.coin),n=(c.nets[S.net]||c.nets[0])[0];
+  return['Order: '+S.orderId,'Product: Blobbit Code Academy','Price: '+usd(price())+(S.promo?' (secret code applied)':''),'Paid with: '+c.id+' on '+n,'Transaction hash: '+S.tx.trim(),'Contact for delivery: '+S.ct.trim(),'Accepted Terms of Service (all sales final, no refunds): '+new Date().toISOString()].join('\n');
+}
+function copyOrder(){copy(orderText(),'Payment message')}
+function buyUpd(){const r=S.tx.trim().length>=6&&S.ct.trim().length>=3,b=$('#cop');if(b)b.disabled=!r;if(r!==!!S.ready){S.ready=r;draw()}}
+function setCoin(id){S.coin=id;S.net=0;draw()}
+const CC=CONFIG.chat;
+
+/* ---------- IN-PAGE CHAT ----------
+   Visitors and the seller talk through a free public relay (ntfy.sh): no account, no API key.
+   - Each visitor gets a random private topic. Their first message also sends an encrypted "hello" to the seller inbox
+     (encrypted with the seller's public key), so only someone with the seller password can discover conversations.
+   - The seller password unlocks the private key in the browser; it is never stored in this page. */
+const CT={ck:null,fails:0,last:Date.now(),topic:'',name:'',msgs:[],hello:false,admin:false,priv:null,convs:{},sel:'',since:0,seen:new Set(),draft:'',err:'',signin:false,pwErr:'',unreadU:0,busy:false};
+const hex=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const TOPIC=/^blobbit-c-[0-9a-f]{24}$/;
+const unreadN=()=>CT.admin?Object.values(CT.convs).reduce((n,c)=>n+(c.unread||0),0):CT.unreadU;
+const LS_U='blobbit_chat_user',LS_A='blobbit_chat_admin';
+function loadChat(){try{const u=JSON.parse(localStorage.getItem(LS_U)||'null');if(u&&TOPIC.test(u.topic||'')){CT.topic=u.topic;CT.name=String(u.name||'').slice(0,40);CT.msgs=Array.isArray(u.msgs)?u.msgs.slice(-300):[]}}catch(e){}}
+function saveChat(){try{if(CT.topic)localStorage.setItem(LS_U,JSON.stringify({topic:CT.topic,name:CT.name,msgs:CT.msgs.slice(-300)}));}catch(e){}if(CT.admin)saveAdmin()}
+async function saveAdmin(){if(!CT.ck)return;try{const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},CT.ck,new TextEncoder().encode(JSON.stringify(CT.convs)));localStorage.setItem(LS_A,JSON.stringify({iv:b64(iv),ct:b64(ct)}))}catch(e){}}
+function addMsg(list,m){if(list.some(x=>x.k===m.k))return false;list.push(m);list.sort((a,b)=>a.ts-b.ts);if(list.length>300)list.splice(0,list.length-300);return true}
+const okMsg=o=>o&&typeof o.m==='string'&&typeof o.k==='string'&&o.k.length<=40&&typeof o.ts==='number'&&(o.r==='u'||o.r==='a');
+async function pub(topic,text){const r=await fetch(CC.relay+'/'+topic,{method:'POST',body:text});if(!r.ok)throw new Error('relay');return r}
+async function poll(topics,since){
+  const r=await fetch(`${CC.relay}/${topics.join(',')}/json?poll=1&since=${since}`);if(!r.ok)throw new Error('relay');
+  return (await r.text()).split('\n').filter(Boolean).map(l=>{try{return JSON.parse(l)}catch(e){return null}}).filter(m=>m&&m.event==='message')
+}
+async function rsaEnc(text){const k=await crypto.subtle.importKey('spki',unb64(CC.pub),{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt']);return b64(await crypto.subtle.encrypt({name:'RSA-OAEP'},k,new TextEncoder().encode(text)))}
+async function rsaDec(b){return new TextDecoder().decode(await crypto.subtle.decrypt({name:'RSA-OAEP'},CT.priv,unb64(b)))}
+
+/* visitor */
+async function sendUser(text){
+  text=String(text).trim().slice(0,1000);if(!text)return;
+  if(!CT.topic)CT.topic='blobbit-c-'+hex(12);
+  const msg={r:'u',m:text,k:hex(8),ts:Date.now(),n:CT.name};
+  addMsg(CT.msgs,msg);saveChat();CT.err='';draw();
+  try{
+    if(!CT.hello){await pub(CC.inbox,await rsaEnc(JSON.stringify({t:CT.topic,n:CT.name||'Visitor'})));CT.hello=true}
+    await pub(CT.topic,JSON.stringify(msg));
+  }catch(e){msg.fail=true;CT.err='Could not send. Check your connection and send it again.';saveChat();draw()}
+}
+function sendInput(){const el=$('#ci');const v=el?el.value:CT.draft;CT.draft='';if(CT.admin)sendAdmin(v);else sendUser(v)}
+function sendOrderToChat(){sendUser(orderText());go('chat')}
+
+/* seller */
+async function unlock(){
+  const pw=($('#pw')||{}).value||'';if(!pw)return;CT.pwErr='checking';draw();
+  if(CT.fails)await new Promise(r=>setTimeout(r,Math.min(8000,400*2**CT.fails)));
+  try{
+    const w=CC.wrap,base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:unb64(w.salt),iterations:w.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt','encrypt']);
+    const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(w.iv)},key,unb64(w.ct));
+    CT.priv=await crypto.subtle.importKey('pkcs8',raw,{name:'RSA-OAEP',hash:'SHA-256'},false,['decrypt']);
+    CT.ck=key;CT.fails=0;CT.admin=true;CT.signin=false;CT.pwErr='';CT.since=0;CT.seen=new Set();
+    try{const raw0=JSON.parse(localStorage.getItem(LS_A)||'null');let s=null;if(raw0&&raw0.ct)s={convs:JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(raw0.iv)},key,unb64(raw0.ct))))};else if(raw0)localStorage.removeItem(LS_A);if(s&&s.convs)for(const [t,c] of Object.entries(s.convs))if(TOPIC.test(t))CT.convs[t]={n:String(c.n||'Visitor').slice(0,40),msgs:Array.isArray(c.msgs)?c.msgs.filter(okMsg):[],unread:0}}catch(e){}
+    draw();chatTick();
+  }catch(e){CT.fails++;CT.pwErr='Wrong password.';draw()}
+}
+function adminOut(){CT.admin=false;CT.priv=null;CT.ck=null;CT.convs={};CT.sel='';CT.since=0;CT.seen=new Set();draw()}
+function selConv(t){if(!TOPIC.test(t))return;CT.sel=t;if(CT.convs[t])CT.convs[t].unread=0;CT.draft='';draw()}
+async function sendAdmin(text){
+  text=String(text).trim().slice(0,1000);const c=CT.convs[CT.sel];if(!text||!c)return;
+  const msg={r:'a',m:text,k:hex(8),ts:Date.now()};addMsg(c.msgs,msg);saveChat();CT.err='';draw();
+  try{await pub(CT.sel,JSON.stringify(msg))}catch(e){msg.fail=true;CT.err='Could not send. Check your connection and send it again.';saveChat();draw()}
+}
+async function handleMsg(m){
+  if(CT.admin&&m.topic===CC.inbox){
+    let h;try{h=JSON.parse(await rsaDec(m.message))}catch(e){return false}
+    if(!h||!TOPIC.test(h.t||'')||CT.convs[h.t]||Object.keys(CT.convs).length>=200)return false;
+    CT.convs[h.t]={n:String(h.n||'Visitor').slice(0,40),msgs:[],unread:0};
+    try{for(const x of await poll([h.t],'all'))await handleMsg(x)}catch(e){}
+    return true;
+  }
+  let o;try{o=JSON.parse(m.message)}catch(e){return false}
+  if(!okMsg(o))return false;o={r:o.r,m:o.m.slice(0,1000),k:o.k,ts:o.ts};
+  if(CT.admin){const c=CT.convs[m.topic];if(!c)return false;const isNew=addMsg(c.msgs,o);if(isNew&&o.r==='u'&&CT.sel!==m.topic)c.unread=(c.unread||0)+1;return isNew}
+  if(m.topic===CT.topic){const isNew=addMsg(CT.msgs,o);if(isNew&&o.r==='a'&&S.view!=='chat')CT.unreadU++;return isNew}
+  return false;
+}
+async function chatTick(){
+  if(CT.busy||document.hidden)return;
+  const topics=CT.admin?[CC.inbox,...Object.keys(CT.convs)]:(CT.topic&&CT.msgs.length?[CT.topic]:[]);
+  if(!topics.length)return;
+  CT.busy=true;
+  try{
+    const ms=await poll(topics,CT.since||'all');let ch=false;
+    for(const m of ms){if(CT.seen.has(m.id))continue;CT.seen.add(m.id);CT.since=Math.max(CT.since,m.time||0);if(await handleMsg(m))ch=true}
+    if(ch){saveChat();if(S.view==='chat'||unreadN())draw()}
+    if(CT.err==='offline'){CT.err='';if(S.view==='chat')draw()}
+  }catch(e){if(S.view==='chat'&&CT.err!=='offline'){CT.err='offline';draw()}}
+  CT.busy=false;
+}
+setInterval(chatTick,5000);
+
+/* views */
+const bubbles=(list,mine)=>list.map(x=>`<div class="bub ${x.r===mine?'me':'them'}">${esc(x.m)}${x.fail?'<div class=mu style="font-size:12px;color:var(--r)">not sent</div>':''}</div>`).join('');
+const sendRow=ph=>`<div class=row style="margin-top:10px"><input id=ci class=se type=text autocomplete=off maxlength=1000 placeholder="${ph}" value="${esc(CT.draft)}" oninput="CT.draft=this.value" onkeydown="if(event.key==='Enter')sendInput()"><button class=btn onclick="sendInput()">Send</button></div>${CT.err&&CT.err!=='offline'?`<div class="msg bad" role=status>${esc(CT.err)}</div>`:CT.err==='offline'?'<div class="msg bad">Can\'t reach the chat server right now. Retrying… (Chat does not work inside previews; it works when this page is hosted on a website.)</div>':''}`;
+function userChat(){
+  return`<h2>Chat</h2><p class=mu>Ask a question, buy, or send your payment details. Replies show up here. No account needed.</p>
+<div class=card><div class=chatbox id=cb><div class="bub them">Hi! I'm Bleep's helper. Ask me anything about Blobbit, or paste your payment details once you've paid. The seller replies when online, so keep this page open or come back later.</div>${bubbles(CT.msgs,'u')}</div>
+${CT.msgs.length?'':`<div style="margin-top:12px"><label for=cn class=mu style="font-size:13px">Your name (optional)</label><input id=cn class=se type=text maxlength=40 placeholder="Alex" value="${esc(CT.name)}" oninput="CT.name=this.value"></div>`}${sendRow('Type a message')}</div>
+<div class=warn>Never share passwords or wallet seed phrases. Chat goes through a public relay and is not end-to-end private. Your transaction hash and a way to reach you are enough.</div>`;
+}
+function adminChat(){
+  const ids=Object.keys(CT.convs).sort((a,b)=>{const l=x=>(CT.convs[x].msgs.slice(-1)[0]||{ts:0}).ts;return l(b)-l(a)}),c=CT.convs[CT.sel];
+  return`<div class=row><h2 style="margin:0">Seller inbox</h2><span><span class="tag g">Signed in</span> <button class="btn alt" style="padding:5px 12px" onclick="adminOut()">Sign out</button></span></div>
+<p class=mu>Visitors show up here after they send their first message. Newest first.</p>
+${ids.length?`<div class=chips>${ids.map(t=>`<button class="fc ${t===CT.sel?'on':''}" onclick="selConv('${t}')">${esc(CT.convs[t].n)}${CT.convs[t].unread?' • '+CT.convs[t].unread:''}</button>`).join('')}</div>`:'<div class=card><div class=lesson><div class=mascot>'+bleep('sleepy',74)+'</div><div class=say>No conversations yet. Waiting for a visitor…</div></div></div>'}
+${c?`<div class=card><b>${esc(c.n)}</b><div class=chatbox id=cb style="margin-top:10px">${bubbles(c.msgs,'a')}</div>${sendRow('Reply')}</div>`:ids.length?'<p class=mu>Pick a conversation above.</p>':''}`;
+}
+function chatView(){
+  if(CT.admin)return adminChat()+foot();
+  const si=CT.signin?`<div class=card><h3>Seller sign-in</h3><label for=pw class=mu style="font-size:13px">Password</label><div class=promo><input id=pw class=se type=password autocomplete=current-password placeholder="Password" onkeydown="if(event.key==='Enter')unlock()"><button class="btn alt" onclick="unlock()">Unlock</button></div><div class="msg bad" role=status>${CT.pwErr==='checking'?'Checking…':esc(CT.pwErr)}</div></div>`:'';
+  return userChat()+si+`<div class=foot><a onclick="CT.signin=!CT.signin;CT.pwErr='';draw()">Seller sign-in</a><span>Blobbit Code Academy</span></div>`;
+}
+
+/* auto sign-out after 30 minutes without activity */
+['click','keydown'].forEach(e=>addEventListener(e,()=>{CT.last=Date.now()},true));
+setInterval(()=>{if(CT.admin&&Date.now()-CT.last>30*60*1000)adminOut()},30000);
+/* ---------- TERMS ---------- */
 function termsView(){
   return `<h1>Terms of Service</h1>
-  <p class=mu>Effective date: 4 December 2026</p>
-  <div class=card>
-    <h2>1. Using Blobbit</h2>
-    <p>Blobbit Code Academy provides coding lessons, practice activities, previews and a chat feature. By using this site, you agree to these terms. If you do not agree, please stop using the site.</p>
-    <p>You must use Blobbit lawfully and respectfully. Do not attempt to disrupt the service, access systems without permission, spam the chat, harass others, or submit unlawful, harmful or misleading content.</p>
-  </div>
-  <div class=card>
-    <h2>2. Learning content</h2>
-    <p>Blobbit is an educational tool. Lessons, examples, explanations and code challenges are provided for learning and may contain mistakes or become outdated. Check important information and test code before relying on it.</p>
-    <p>Completing a lesson or challenge does not guarantee a particular skill level, qualification, job, result or certification.</p>
-  </div>
-  <div class=card>
-    <h2>3. Accounts, access and payments</h2>
-    <p>The current site does not offer paid purchases, subscriptions or checkout. No payment is required to use the pages currently available. Any future paid feature will need its own clear price and terms before it is offered.</p>
-    <p>We may change, suspend or discontinue features, content or access when reasonably necessary, including for maintenance or security.</p>
-  </div>
-  <div class=card>
-    <h2>4. Chat and third-party services</h2>
-    <p>The chat feature uses an external message-relay service. Messages may pass through and be processed by that provider under its own terms and privacy practices. Chat availability is not guaranteed.</p>
-    <p>Do not send passwords, payment details, private contact information, sensitive personal information or anything you would not want handled by a third-party service. You are responsible for the content you submit.</p>
-  </div>
-  <div class=card>
-    <h2>5. Your content and intellectual property</h2>
-    <p>You keep ownership of original content you submit. You give Blobbit permission to handle that content only as needed to operate the feature you use, including relaying chat messages.</p>
-    <p>Blobbit's name, mascot, design, lessons and other site materials belong to their respective owners. Do not copy, redistribute or commercially use them without permission, except where the law allows.</p>
-  </div>
-  <div class=card>
-    <h2>6. Privacy</h2>
-    <p>Use the chat carefully and review the external provider's privacy information before sending a message. The site may rely on your browser and third-party services to deliver its features. Do not assume that information entered into the site or chat is confidential.</p>
-  </div>
-  <div class=card>
-    <h2>7. Availability and disclaimers</h2>
-    <p>Blobbit is provided on an “as available” basis. To the extent permitted by law, we do not guarantee uninterrupted access, error-free content, compatibility with every device, or that the site will meet every user's needs.</p>
-  </div>
-  <div class=card>
-    <h2>8. Liability</h2>
-    <p>To the extent permitted by applicable law, Blobbit is not responsible for indirect or consequential loss arising from use of the site. Nothing in these terms excludes rights or liability that cannot legally be excluded.</p>
-  </div>
-  <div class=card>
-    <h2>9. Changes and contact</h2>
-    <p>These terms may be updated when the service changes. The effective date above will be revised when that happens. For questions about these terms, use the contact method published by the Blobbit operator.</p>
-  </div>
+  <p class=mu>Last updated: 4 December 2026</p>
+  <div class=card><h2>1. Using Blobbit</h2><p>Blobbit Code Academy provides coding lessons, practice activities, previews and a chat feature. By using the site, you agree to these terms. Use the service lawfully and respectfully. Do not disrupt the site, attempt unauthorized access, spam or harass others, or submit unlawful content.</p></div>
+  <div class=card><h2>2. Learning content</h2><p>Lessons, examples and code challenges are for educational practice. They may contain errors or become outdated, so check important information and test code before relying on it. Completion does not guarantee a qualification, job or particular result. Any in-app certificates are not accredited qualifications.</p></div>
+  <div class=card><h2>3. Prices, offers and promotions</h2><p>Blobbit may make paid features or digital products available in the future. If a purchase is offered, the price and applicable conditions will be shown before the user confirms it. The Blobbit operator may create, customize, limit, change or withdraw offers, discounts and promotional prices at their discretion. Offers may be personalized, time-limited, restricted to particular users or purchases, and may not be combined. An offer applies only when it is validly presented and accepted before payment; discounts are not applied retroactively. The price and conditions displayed for an accepted order will govern that order, subject to applicable law.</p><p>No checkout or paid purchase is currently available on this site. Browsing the lessons, previews and chat does not require payment.</p></div>
+  <div class=card><h2>4. Payment and transaction fees</h2><p>If a paid purchase is made available, the buyer is responsible for all applicable blockchain network fees and any clearly disclosed payment-provider fees, in addition to the displayed purchase price. These fees are charged by the relevant network or provider, not retained by Blobbit, and can vary. The buyer must check the total cost in their wallet or payment provider before confirming a transaction.</p><p>For cryptocurrency payments, the seller must receive the full displayed purchase amount. The buyer must account for network fees separately; a transfer that arrives below the required purchase amount may be treated as an underpayment, and access or delivery may be delayed until the shortfall is resolved. Transactions may be irreversible. Always verify the asset, network and destination before sending. Do not send funds while checkout is unavailable.</p></div>
+  <div class=card><h2>5. Chat and third-party services</h2><p>The chat feature uses an external message-relay service. Messages may be processed by that provider under its own terms and privacy practices, and availability is not guaranteed. Do not send passwords, wallet recovery phrases, payment credentials or sensitive personal information. Chat is not an emergency or confidential communications service.</p></div>
+  <div class=card><h2>6. Privacy and local progress</h2><p>Some progress may be stored in your browser on your device. Clearing browser data, using private browsing or changing devices may remove it. Messages you submit through chat are relayed by a third-party provider. Review that provider's privacy information before using chat and share only information you are comfortable submitting.</p></div>
+  <div class=card><h2>7. Intellectual property</h2><p>Blobbit's name, Bleep mascot, design, lessons and site materials belong to their respective owners. You may use the site for personal learning. Do not copy, redistribute, resell or commercially exploit site materials without permission, except where applicable law allows.</p></div>
+  <div class=card><h2>8. Availability and liability</h2><p>The site is provided on an as-available basis. We do not guarantee uninterrupted access, error-free content or compatibility with every device. To the extent permitted by law, Blobbit is not liable for indirect or consequential losses. Nothing in these terms excludes rights or liability that cannot legally be excluded.</p></div>
+  <div class=card><h2>9. Changes and contact</h2><p>We may update the site and these terms as the service changes. The latest version will be published here. For questions, use the Chat page. Mandatory consumer rights in your country remain unaffected.</p></div>
   <p class=mu>By continuing to use Blobbit, you acknowledge these terms.</p>${foot()}`;
 }
 
