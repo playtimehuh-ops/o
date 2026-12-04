@@ -300,6 +300,54 @@ function previewView(){
 <div class=card style="text-align:center"><b>Enjoying the preview?</b><div class=cta style="justify-content:center"></div></div>${foot()}`;
 }
 
+/* ---------- TERMS OF SERVICE ---------- */
+function termsView(){
+  return `<h1>Terms of Service</h1>
+  <p class=mu>Effective date: 4 December 2026</p>
+  <div class=card>
+    <h2>1. Using Blobbit</h2>
+    <p>Blobbit Code Academy provides coding lessons, practice activities, previews and a chat feature. By using this site, you agree to these terms. If you do not agree, please stop using the site.</p>
+    <p>You must use Blobbit lawfully and respectfully. Do not attempt to disrupt the service, access systems without permission, spam the chat, harass others, or submit unlawful, harmful or misleading content.</p>
+  </div>
+  <div class=card>
+    <h2>2. Learning content</h2>
+    <p>Blobbit is an educational tool. Lessons, examples, explanations and code challenges are provided for learning and may contain mistakes or become outdated. Check important information and test code before relying on it.</p>
+    <p>Completing a lesson or challenge does not guarantee a particular skill level, qualification, job, result or certification.</p>
+  </div>
+  <div class=card>
+    <h2>3. Accounts, access and payments</h2>
+    <p>The current site does not offer paid purchases, subscriptions or checkout. No payment is required to use the pages currently available. Any future paid feature will need its own clear price and terms before it is offered.</p>
+    <p>We may change, suspend or discontinue features, content or access when reasonably necessary, including for maintenance or security.</p>
+  </div>
+  <div class=card>
+    <h2>4. Chat and third-party services</h2>
+    <p>The chat feature uses an external message-relay service. Messages may pass through and be processed by that provider under its own terms and privacy practices. Chat availability is not guaranteed.</p>
+    <p>Do not send passwords, payment details, private contact information, sensitive personal information or anything you would not want handled by a third-party service. You are responsible for the content you submit.</p>
+  </div>
+  <div class=card>
+    <h2>5. Your content and intellectual property</h2>
+    <p>You keep ownership of original content you submit. You give Blobbit permission to handle that content only as needed to operate the feature you use, including relaying chat messages.</p>
+    <p>Blobbit's name, mascot, design, lessons and other site materials belong to their respective owners. Do not copy, redistribute or commercially use them without permission, except where the law allows.</p>
+  </div>
+  <div class=card>
+    <h2>6. Privacy</h2>
+    <p>Use the chat carefully and review the external provider's privacy information before sending a message. The site may rely on your browser and third-party services to deliver its features. Do not assume that information entered into the site or chat is confidential.</p>
+  </div>
+  <div class=card>
+    <h2>7. Availability and disclaimers</h2>
+    <p>Blobbit is provided on an “as available” basis. To the extent permitted by law, we do not guarantee uninterrupted access, error-free content, compatibility with every device, or that the site will meet every user's needs.</p>
+  </div>
+  <div class=card>
+    <h2>8. Liability</h2>
+    <p>To the extent permitted by applicable law, Blobbit is not responsible for indirect or consequential loss arising from use of the site. Nothing in these terms excludes rights or liability that cannot legally be excluded.</p>
+  </div>
+  <div class=card>
+    <h2>9. Changes and contact</h2>
+    <p>These terms may be updated when the service changes. The effective date above will be revised when that happens. For questions about these terms, use the contact method published by the Blobbit operator.</p>
+  </div>
+  <p class=mu>By continuing to use Blobbit, you acknowledge these terms.</p>${foot()}`;
+}
+
 /* ---------- render ---------- */
 const VIEWFN={home:homeView,preview:previewView,chat:chatView,terms:termsView};
 function draw(){
