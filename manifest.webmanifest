@@ -1,0 +1,24 @@
+{
+  "id": "/",
+  "name": "Blobbit Code Academy",
+  "short_name": "Blobbit",
+  "description": "Learn programming with interactive lessons and practice.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0e0f11",
+  "theme_color": "#0e0f11",
+  "categories": [
+    "education",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "./blobbit-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
