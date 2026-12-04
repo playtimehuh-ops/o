@@ -213,7 +213,7 @@ function homeView(){
 <div class=card><div class=row><h3 style="margin:0">In-depth courses</h3><span class="tag g">12</span></div><p class=mu>Four units each, around 24 lessons, and 50 to 130 practice questions per course.</p><div class=tags>${DEEP.map(c=>`<span class=tag>${esc(c)}</span>`).join('')}</div>
 <div class=row style="margin-top:14px"><h3 style="margin:0">Starter tracks</h3><span class=tag>16</span></div><p class=mu>Shorter introductions with roughly 10 to 20 practice questions each, handy for a first look at a new language or tool.</p><div class=tags>${STARTER.map(c=>`<span class=tag>${esc(c)}</span>`).join('')}</div></div>
 <div class=card><div class=feat><span class=badge>${I('home',18)}</span><div><b>Made for iPhone, iPad and Mac</b><p>Runs in Safari 16.4 or newer, and any modern browser. Progress is saved on your own device, so there is no account to create. Add Blobbit to your Home Screen or Dock for quick access.</p></div></div></div>
-<div class=card style="text-align:center"><div class=mw>${bleep('party',110)}</div><h2>Ready when you are</h2><p class=mu>Explore the previews and try a lesson with Bleep.</p><div class="cta" style="justify-content:center"><button class=btn onclick="go('buy')">Get Blobbit for $${price()}</button><button class="btn alt" onclick="go('preview')">Open previews</button></div></div>${foot()}`;
+<div class=card style="text-align:center"><div class=mw>${bleep('party',110)}</div><h2>Ready when you are</h2><p class=mu>Explore the previews and try a lesson with Bleep.</p><div class="cta" style="justify-content:center"><button class="btn alt" onclick="go('preview')">Open previews</button></div></div>${foot()}`;
 }
 
 /* ---------- PREVIEW ---------- */
@@ -237,7 +237,7 @@ function pvNext(){if(PV.i+1>=PQ.length)PV.state='done';else{PV.i++;PV.sel=null;P
 function pvLesson(){
   const hearts=`<span class=chip>${I('heart')} ${PV.hearts}</span>`;
   if(PV.state==='done'){const acc=Math.round(100*(PQ.length-PV.wrong)/PQ.length),st=acc>=100?3:acc>=60?2:1;
-    return`<div class=card style="text-align:center"><div class=mw>${bleep(PV.wrong?'excited':'party',140)}</div><h2>${PV.wrong?'Lesson complete':'Perfect run'}</h2><div class=stars>${[0,1,2].map(i=>`<span class="stp ${i<st?'on':''}">${I('star',34)}</span>`).join('')}</div><div class=bar style="justify-content:center;border:0;margin-bottom:6px"><span class=chip>Accuracy ${acc}%</span>${hearts}</div><p class=mu>That was a taste of one lesson. Explore the previews to try more practice.</p><div class=cta style="justify-content:center"><button class=btn onclick="go('buy')">Get Blobbit</button><button class="btn alt" onclick="pvReset();draw()">Try again</button></div></div>`}
+    return`<div class=card style="text-align:center"><div class=mw>${bleep(PV.wrong?'excited':'party',140)}</div><h2>${PV.wrong?'Lesson complete':'Perfect run'}</h2><div class=stars>${[0,1,2].map(i=>`<span class="stp ${i<st?'on':''}">${I('star',34)}</span>`).join('')}</div><div class=bar style="justify-content:center;border:0;margin-bottom:6px"><span class=chip>Accuracy ${acc}%</span>${hearts}</div><p class=mu>That was a taste of one lesson. Explore the previews to try more practice.</p><div class=cta style="justify-content:center"><button class="btn alt" onclick="pvReset();draw()">Try again</button></div></div>`}
   const pct=PV.state==='teach'?0:100*(PV.i+(PV.fb&&PV.fb.ok?1:0))/PQ.length;
   const top=`<div class=lessonhd><button class="btn alt sq" onclick="S.tab='path';draw()" aria-label="Close preview">${I('x',16)}</button><div style="flex:1"><div class=prog><i style="width:${pct}%"></i></div></div>${hearts}</div>`;
   if(PV.state==='teach')return`<div class=card>${top}<div class=lesson><div class=mascot>${bleep('happy',84)}</div><div style="flex:1"><span class=tag>Strings</span><div class=say style="margin-top:8px">Strings are sequences of characters in quotes. Use + to join and * to repeat, len() for length, and [] to index from 0. Strings are immutable: methods like upper() return a new string and leave the original unchanged.</div></div></div><pre>${hl('s = "python"\nprint(s[1])      # y\nprint(len(s))    # 6\nprint(s.upper()) # PYTHON')}</pre><button class=btn onclick="PV.state='q';draw()">START</button></div>`;
@@ -282,22 +282,9 @@ function previewView(){
   return`<h2>Previews</h2><p class=mu>These are live pieces of the real app: same design, same mascot, same lesson flow.</p>
 <div class=chips role=tablist>${PTABS.map(t=>`<button role=tab aria-selected="${S.tab===t[0]}" class="fc ${S.tab===t[0]?'on':''}" onclick="S.tab='${t[0]}';${t[0]==='lesson'?'pvReset();':''}draw()">${t[1]}</button>`).join('')}</div>
 <div class=sample>${I('sprout',14)} Preview with sample progress. Nothing here is saved.</div><div class=frame>${body}</div>
-<div class=card style="text-align:center"><b>Enjoying the preview?</b><div class=cta style="justify-content:center"><button class=btn onclick="go('buy')">Get Blobbit for $${price()}</button></div></div>${foot()}`;
+<div class=card style="text-align:center"><b>Enjoying the preview?</b><div class=cta style="justify-content:center"></div></div>${foot()}`;
 }
 
-/* ---------- BUY ---------- */
-function copy(text,label){
-  const done=()=>toast(label+' copied');
-  try{navigator.clipboard.writeText(text).then(done,()=>{S.fallback=text;draw()})}catch(e){S.fallback=text;draw()}
-}
-function copyAddr(){const c=CONFIG.coins.find(x=>x.id===S.coin),a=c.nets[S.net]||c.nets[0];copy(a[1],'Address')}
-function orderText(){
-  const c=CONFIG.coins.find(x=>x.id===S.coin),n=(c.nets[S.net]||c.nets[0])[0];
-  return['Order: '+S.orderId,'Product: Blobbit Code Academy','Price: '+usd(price())+(S.promo?' (secret code applied)':''),'Paid with: '+c.id+' on '+n,'Transaction hash: '+S.tx.trim(),'Contact for delivery: '+S.ct.trim(),'Accepted Terms of Service (all sales final, no refunds): '+new Date().toISOString()].join('\n');
-}
-function copyOrder(){copy(orderText(),'Payment message')}
-function buyUpd(){const r=S.tx.trim().length>=6&&S.ct.trim().length>=3,b=$('#cop');if(b)b.disabled=!r;if(r!==!!S.ready){S.ready=r;draw()}}
-function setCoin(id){S.coin=id;S.net=0;draw()}
 const CC=CONFIG.chat;
 
 /* ---------- IN-PAGE CHAT ----------
